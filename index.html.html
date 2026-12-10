@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ice Cube Nihongo: Petualangan Es Batu Belajar Kana</title>
+    <style>
+        /* =========================================
+           1. PENGATURAN DASAR & TEMA WARNA ES
+           ========================================= */
+        :root {
+            --bg-dark: #0b192c;
+            --card-bg: #132a46;
+            --card-border: #38bdf8;
+            --ice-light: #e0f2fe;
+            --ice-accent: #0ea5e9;
+            --ice-hover: #0284c7;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #091526 0%, #163354 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+
+        .game-container {
+            background-color: var(--card-bg);
+            border: 2px solid var(--card-border);
+            border-radius: 18px;
+            max-width: 760px;
+            width: 100%;
+            padding: 24px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), 0 0 20px rgba(56, 189, 248, 0.2);
+        }
+
+        /* =========================================
+           2. HEADER & NAVIGASI DASHBOARD
+           ========================================= */
+        .game-header {
+            text-align: center;
+            border-bottom: 1px solid rgba(56, 189, 248, 0.3);
+            padding-bottom: 14px;
+            margin-bottom: 16px;
+        }
+
+        .game-header h1 {
+            font-size: 1.55rem;
+            color: #7dd3fc;
+            margin-bottom: 4px;
+        }
+
+        .game-header p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            gap: 8px;
+        }
+
+        .btn-back {
+            background: rgba(30, 41, 59, 0.9);
+            color: #7dd3fc;
+            border: 1px solid #38bdf8;
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .btn-back:hover {
+            background: #0284c7;
+            color: white;
+        }
+
+        /* =========================================
+           3. STATUS BAR (SKOR, NYAWA & TIMER 15 DETIK)
+           ========================================= */
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            background: rgba(11, 25, 44, 0.75);
+            padding: 10px 16px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            font-weight: bold;
+            font-size: 0.95rem;
+        }
+
+        .lives-box {
+            color: #fda4af;
+            letter-spacing: 2px;
+        }
+
+        .score-box {
+            color: #fde047;
+        }
+
+        .timer-box {
+            color: #38bdf8;
+            background: rgba(56, 189, 248, 0.15);
+            padding: 4px 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(56, 189, 248, 0.4);
+        }
+
+        .timer-box.urgent {
+            color: #fca5a5;
+            background: rgba(239, 68, 68, 0.25);
+            border-color: #ef4444;
+            animation: pulse 0.6s infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { transform: scale(1); }
+            to { transform: scale(1.06); }
+        }
+
+        .timer-progress-wrap {
+            width: 100%;
+            height: 7px;
+            background: #0b192c;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 14px;
+            display: none;
+        }
+
+        .timer-progress-bar {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #38bdf8, #10b981);
+            transition: width 0.25s linear, background 0.3s ease;
+        }
+
+        /* =========================================
+           4. VISUAL PROGRES PETA PETUALANGAN
+           ========================================= */
+        .map-tracker {
+            background: rgba(11, 25, 44, 0.6);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 18px;
+        }
+
+        .map-title {
+            font-size: 0.8rem;
+            color: #7dd3fc;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .map-nodes {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            overflow-x: auto;
+            padding: 4px 0;
+        }
+
+        .map-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+            min-width: 65px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .node-circle {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #1e293b;
+            border: 2px solid #475569;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1rem;
+            margin-bottom: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .node-label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .map-step.completed .node-circle {
+            background: var(--success);
+            border-color: #6ee7b7;
+            color: white;
+        }
+
+        .map-step.active .node-circle {
+            background: var(--ice-accent);
+            border-color: #ffffff;
+            transform: scale(1.15);
+            box-shadow: 0 0 12px #38bdf8;
+        }
+
+        .map-step.active .node-label {
+            color: #ffffff;
+            font-weight: bold;
+        }
+
+        /* =========================================
+           5. DASHBOARD & KAMUS HIRAGANA / KATAKANA
+           ========================================= */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-top: 16px;
+        }
+
+        .dash-card {
+            background: rgba(11, 25, 44, 0.85);
+            border: 2px solid #38bdf8;
+            border-radius: 14px;
+            padding: 20px 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+
+        .dash-card:hover {
+            transform: translateY(-4px);
+            background: rgba(14, 165, 233, 0.2);
+            box-shadow: 0 8px 20px rgba(56, 189, 248, 0.25);
+        }
+
+        .dash-icon {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+        }
+
+        .dash-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #7dd3fc;
+            margin-bottom: 6px;
+        }
+
+        .dash-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        /* Tab Kamus */
+        .dict-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .dict-tab-btn {
+            flex: 1;
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid #38bdf8;
+            background: #0b192c;
+            color: #7dd3fc;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .dict-tab-btn.active {
+            background: #0284c7;
+            color: white;
+        }
+
+        .kana-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            max-height: 360px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .kana-card {
+            background: #0b192c;
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 10px;
+            padding: 10px 4px;
+            text-align: center;
+            transition: transform 0.15s ease, border-color 0.15s ease;
+        }
+
+        .kana-card:hover {
+            transform: scale(1.06);
+            border-color: #fde047;
+        }
+
+        .kana-char {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #fde047;
+            line-height: 1.2;
+        }
+
+        .kana-romaji {
+            font-size: 0.8rem;
+            color: #7dd3fc;
+            margin-top: 3px;
+            font-weight: 600;
+        }
+
+        .kana-empty {
+            background: transparent;
+            border: none;
+        }
+
+        /* =========================================
+           6. AREA CERITA, KARAKTER & PILIHAN
+           ========================================= */
+        .scene-box {
+            background: rgba(15, 35, 60, 0.85);
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 16px;
+            line-height: 1.6;
+        }
+
+        .character-banner {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(56, 189, 248, 0.12);
+            border-left: 4px solid var(--card-border);
+            padding: 10px 14px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+        }
+
+        .mascot-emoji {
+            font-size: 2.2rem;
+        }
+
+        .scene-heading {
+            font-size: 1.2rem;
+            color: #38bdf8;
+            margin-bottom: 10px;
+        }
+
+        .jp-highlight {
+            display: inline-block;
+            background: #0b192c;
+            border: 1px solid #38bdf8;
+            color: #fde047;
+            font-size: 1.4rem;
+            font-weight: bold;
+            padding: 5px 14px;
+            border-radius: 8px;
+            margin: 6px 0;
+        }
+
+        .badge-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+
+        .quiz-badge {
+            display: inline-block;
+            background: var(--warning);
+            color: #0b192c;
+            font-size: 0.75rem;
+            font-weight: bold;
+            padding: 3px 10px;
+            border-radius: 20px;
+        }
+
+        .diff-badge {
+            display: inline-block;
+            background: rgba(56, 189, 248, 0.2);
+            color: #7dd3fc;
+            border: 1px solid #38bdf8;
+            font-size: 0.75rem;
+            font-weight: bold;
+            padding: 2px 10px;
+            border-radius: 20px;
+        }
+
+        .choices-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn-choice {
+            background: linear-gradient(90deg, #0284c7, #0369a1);
+            color: white;
+            border: 1px solid #38bdf8;
+            border-radius: 10px;
+            padding: 14px 16px;
+            font-size: 1rem;
+            text-align: left;
+            cursor: pointer;
+            transition: transform 0.15s ease, background 0.2s ease;
+        }
+
+        .btn-choice:hover {
+            background: linear-gradient(90deg, #0ea5e9, #0284c7);
+            transform: translateY(-2px);
+        }
+
+        .btn-choice:active {
+            transform: translateY(0);
+        }
+
+        .feedback-box {
+            margin-top: 16px;
+            padding: 16px;
+            border-radius: 12px;
+            display: none;
+            line-height: 1.5;
+        }
+
+        .feedback-box.correct {
+            background: rgba(16, 185, 129, 0.18);
+            border: 1px solid var(--success);
+            color: #d1fae5;
+        }
+
+        .feedback-box.wrong {
+            background: rgba(239, 68, 68, 0.18);
+            border: 1px solid var(--danger);
+            color: #fee2e2;
+        }
+
+        .btn-next {
+            margin-top: 14px;
+            width: 100%;
+            background: #fde047;
+            color: #0b192c;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            padding: 12px;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        .btn-next:hover {
+            background: #facc15;
+        }
+
+        .summary-list {
+            text-align: left;
+            background: rgba(11, 25, 44, 0.75);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 10px;
+            padding: 14px 18px;
+            margin-bottom: 16px;
+            font-size: 0.9rem;
+        }
+
+        .summary-list h3 {
+            color: #7dd3fc;
+            font-size: 0.98rem;
+            margin-bottom: 8px;
+        }
+
+        .summary-list ul {
+            padding-left: 18px;
+            color: #e2e8f0;
+        }
+
+        .summary-list li {
+            margin-bottom: 5px;
+        }
+
+        /* Responsif untuk layar HP */
+        @media (max-width: 540px) {
+            .game-container {
+                padding: 16px;
+            }
+            .game-header h1 {
+                font-size: 1.25rem;
+            }
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            .btn-choice {
+                padding: 12px;
+                font-size: 0.95rem;
+            }
+            .node-label {
+                font-size: 0.65rem;
+            }
+            .kana-char {
+                font-size: 1.25rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <!-- HEADER GAME -->
+    <div class="game-header">
+        <h1>🧊 Ice Cube Nihongo: Petualangan Belajar Kana ❄️</h1>
+        <p>Edukasi Membaca & Membedakan Huruf Hiragana serta Katakana</p>
+    </div>
+
+    <!-- TOMBOL KEMBALI KE DASHBOARD -->
+    <div class="top-nav" id="topNav" style="display: none;">
+        <button class="btn-back" onclick="goToDashboard()">⬅️ Kembali ke Dashboard</button>
+        <span id="navContextLabel" style="font-size: 0.85rem; color: #7dd3fc; font-weight: bold;"></span>
+    </div>
+
+    <!-- STATUS SKOR, NYAWA & TIMER -->
+    <div class="status-bar" id="statusBar" style="display: none;">
+        <div class="lives-box" id="livesDisplay">Nyawa: ❤️❤️❤️</div>
+        <div class="timer-box" id="timerDisplay">⏱️ 15 dtk</div>
+        <div class="score-box" id="scoreDisplay">Skor: 0</div>
+    </div>
+
+    <!-- PROGRESS BAR TIMER -->
+    <div class="timer-progress-wrap" id="timerWrap">
+        <div class="timer-progress-bar" id="timerBar"></div>
+    </div>
+
+    <!-- PETA PROGRES PETUALANGAN (7 TITIK LOKASI) -->
+    <div class="map-tracker" id="mapTracker" style="display: none;">
+        <div class="map-title">🗺️ Peta Perjalanan Menuju Puncak Kristal</div>
+        <div class="map-nodes" id="mapNodes"></div>
+    </div>
+
+    <!-- AREA KONTEN UTAMA -->
+    <div id="gameContent"></div>
+</div>
+
+<script>
+    /* =========================================
+       7. DATA KAMUS LENGKAP HIRAGANA & KATAKANA
+       ========================================= */
+    const hiraganaList = [
+        { k: "あ", r: "a" }, { k: "い", r: "i" }, { k: "う", r: "u" }, { k: "え", r: "e" }, { k: "お", r: "o" },
+        { k: "か", r: "ka" }, { k: "き", r: "ki" }, { k: "く", r: "ku" }, { k: "け", r: "ke" }, { k: "こ", r: "ko" },
+        { k: "さ", r: "sa" }, { k: "し", r: "shi" }, { k: "す", r: "su" }, { k: "せ", r: "se" }, { k: "そ", r: "so" },
+        { k: "た", r: "ta" }, { k: "ち", r: "chi" }, { k: "つ", r: "tsu" }, { k: "て", r: "te" }, { k: "と", r: "to" },
+        { k: "な", r: "na" }, { k: "に", r: "ni" }, { k: "ぬ", r: "nu" }, { k: "ね", r: "ne" }, { k: "の", r: "no" },
+        { k: "は", r: "ha" }, { k: "ひ", r: "hi" }, { k: "ふ", r: "fu" }, { k: "へ", r: "he" }, { k: "ほ", r: "ho" },
+        { k: "ま", r: "ma" }, { k: "み", r: "mi" }, { k: "む", r: "mu" }, { k: "め", r: "me" }, { k: "も", r: "mo" },
+        { k: "や", r: "ya" }, { k: "", r: "" },   { k: "ゆ", r: "yu" }, { k: "", r: "" },   { k: "よ", r: "yo" },
+        { k: "ら", r: "ra" }, { k: "り", r: "ri" }, { k: "る", r: "ru" }, { k: "れ", r: "re" }, { k: "ろ", r: "ro" },
+        { k: "わ", r: "wa" }, { k: "", r: "" },   { k: "を", r: "wo" }, { k: "", r: "" },   { k: "ん", r: "n" }
+    ];
+
+    const katakanaList = [
+        { k: "ア", r: "a" }, { k: "イ", r: "i" }, { k: "ウ", r: "u" }, { k: "エ", r: "e" }, { k: "オ", r: "o" },
+        { k: "カ", r: "ka" }, { k: "キ", r: "ki" }, { k: "ク", r: "ku" }, { k: "ケ", r: "ke" }, { k: "コ", r: "ko" },
+        { k: "サ", r: "sa" }, { k: "シ", r: "shi" }, { k: "ス", r: "su" }, { k: "セ", r: "se" }, { k: "ソ", r: "so" },
+        { k: "タ", r: "ta" }, { k: "チ", r: "chi" }, { k: "ツ", r: "tsu" }, { k: "テ", r: "te" }, { k: "ト", r: "to" },
+        { k: "ナ", r: "na" }, { k: "ニ", r: "ni" }, { k: "ヌ", r: "nu" }, { k: "ネ", r: "ne" }, { k: "ノ", r: "no" },
+        { k: "ハ", r: "ha" }, { k: "ヒ", r: "hi" }, { k: "フ", r: "fu" }, { k: "ヘ", r: "he" }, { k: "ホ", r: "ho" },
+        { k: "マ", r: "ma" }, { k: "ミ", r: "mi" }, { k: "ム", r: "mu" }, { k: "メ", r: "me" }, { k: "モ", r: "mo" },
+        { k: "ヤ", r: "ya" }, { k: "", r: "" },   { k: "ユ", r: "yu" }, { k: "", r: "" },   { k: "ヨ", r: "yo" },
+        { k: "ラ", r: "ra" }, { k: "リ", r: "ri" }, { k: "ル", r: "ru" }, { k: "レ", r: "re" }, { k: "ロ", r: "ro" },
+        { k: "ワ", r: "wa" }, { k: "", r: "" },   { k: "ヲ", r: "wo" }, { k: "", r: "" },   { k: "ン", r: "n" }
+    ];
+
+    /* =========================================
+       8. BANK SOAL ACAK BERTINGKAT (MUDAH -> SULIT)
+       ========================================= */
+    const quizBank = {
+        // LEVEL 1: MUDAH (Hiragana 2-3 huruf dasar)
+        level1: [
+            {
+                prompt: "Prasasti salju memancarkan tulisan <b>Hiragana</b> dasar:<br><span class='jp-highlight'>さくら</span><br>Bagaimana cara membaca kata Hiragana di atas?",
+                options: [
+                    { text: "Sakura (さ - く - ら)", correct: true },
+                    { text: "Kuruma (く - る - ま)", correct: false },
+                    { text: "Sakana (さ - か - な)", correct: false }
+                ],
+                explanation: "<b>Penjelasan:</b> さ (sa) + く (ku) + ら (ra) = <b>Sakura</b> (bunga sakura). Hiragana digunakan untuk kosakata asli bahasa Jepang."
+            },
+            {
+                prompt: "Di batang pohon pinus terukir kata <b>Hiragana</b> berikut:<br><span class='jp-highlight'>みず</span><br>Apa bacaan dan arti dari kata tersebut?",
+                options: [
+                    { text: "Mizu (Air)", correct: true },
+                    { text: "Kaze (Angin)", correct: false },
+                    { text: "Sora (Langit)", correct: false }
+                ],
+                explanation: "<b>Penjelasan:</b> み (mi) + ず (zu, dengan tanda dakuten) = <b>Mizu</b> yang artinya air."
+            },
+            {
+                prompt: "Papan kayu di tepi jalan bertuliskan <b>Hiragana</b>:<br><span class='jp-highlight'>ねこ</span><br>Hewan apakah yang dimaksud oleh tulisan tersebut?",
+                options: [
+                    { text: "Neko (Kucing)", correct: true },
+                    { text: "Inu (Anjing)", correct: false },
+                    { text: "Tori (Burung)", correct: false }
+                ],
+                explanation: "<b>Penjelasan:</b> ね (ne) + こ (ko) = <b>Neko</b> yang artinya kucing."
+            }
+        ],
+
+        // LEVEL 2: MENENGAH (Katakana kata serapan)
+        level2: [
+            {
+                prompt: "Pedagang di Pasar Desa Es meminta Kori memilih tulisan <b>Katakana</b> yang tepat untuk kata serapan <b>'Kamera'</b>:",
+                options: [
+                    { text: "カメラ (Ka - me - ra)", correct: true },
+                    { text: "テレビ (Te - re - bi)", correct: false },
+                    { text: "ラジオ (Ra - ji - o)", correct: false }
+                ],
+                explanation: "<b>Penjelasan:</b> カ (ka) + メ (me) + ラ (ra) = <b>カメラ (Kamera)</b>. Katakana memiliki garis tegas dan dipakai untuk kata serapan bahasa asing."
+            },
+            {
+                prompt: "Sebuah peti perbekalan bertuliskan huruf <b>Katakana</b>:<br><span class='jp-highlight'>ケーキ</span><br>Makanan apakah yang tertulis pada peti tersebut?",
+                options: [
+                    { text: "Keeki (Kue / Cake)", correct: true },
+                    { text: "Koohii (Kopi / Coffee)", correct: false },
+                    { text: "Juusu (Jus / Juice)", correct: false }
+                ],
+                explanation: "<b>Penjelasan:</b> ケ (ke) + ー (tanda vokal panjang) + キ (ki) = <b>ケーキ (Keeki / Cake)</b>."
+            },
+            {
+                prompt: "Penjaga pos meminta Kori membaca kartu identitas bertuliskan <b>Katakana</b>:<br><span class='jp-highlight'>クラス</span><br>Apa bacaan dari kata serapan Inggris tersebut?",
+                options: [
+                    { text: "Kurasu (Class / Kelas)", correct: true },
+                    { text: "Gurasu (Glass / Gelas)", correct: false },
+                    { text: "Basu (Bus)", correct: false }
+                ],
+                explanation: "<b>Penjelasan:</b> ク (ku) + ラ (ra) + ス (su) = <b>クラス (Kurasu)</b> yang diserap dari kata Inggris <i>Class</i>."
+            }
+        ],
+
+        // LEVEL 3: SULIT (Huruf mirip さ/き, シ/ツ, ン/ソ)
+        level3: [
+            {
+                prompt: "Roh Jembatan menguji ketelitian matamu pada huruf mirip (さ vs き):<br><span class='jp-highlight'>きつね</span><br>Apa bacaan dan arti kata Hiragana ini?",
+                options: [
+                    { text: "Kitsune (Rubah)", correct: true },
+                    { text: "Satsune (Tertukar さ dan き)", correct: false },
+                    { text: "Kikune (Tertukar つ dan く)", correct: false }
+                ],
+                explanation: "<b>Penjelasan:</b> Huruf <b>き (ki)</b> memiliki <b>dua</b> garis mendatar, sedangkan <b>さ (sa)</b> hanya <b>satu</b> garis mendatar. き + つ + ね = <b>Kitsune</b> (Rubah)."
+            },
+            {
+                prompt: "Hati-hati! Huruf Katakana <b>シ (shi)</b> dan <b>ツ (tsu)</b> sangat mirip:<br><span class='jp-highlight'>シャツ</span><br>Bagaimana cara membaca kata Katakana di atas?",
+                options: [
+                    { text: "Shatsu (Kemeja / Shirt)", correct: true },
+                    { text: "Tsusha (Terbalik membaca シ dan ツ)", correct: false },
+                    { text: "Shiso (Tertukar ツ dan ソ)", correct: false }
+                ],
+                explanation: "<b>Penjelasan:</b> <b>シ (shi)</b> guratan miringnya sejajar ke samping (seperti senyum), sedangkan <b>ツ (tsu)</b> guratan atasnya turun vertikal. シャ + ツ = <b>Shatsu</b>."
+            },
+            {
+                prompt: "Perhatikan perbedaan huruf <b>ぬ (nu)</b> dan <b>め (me)</b> pada prasasti ini:<br><span class='jp-highlight'>いぬ</span><br>Apa bacaan dan arti yang benar?",
+                options: [
+                    { text: "Inu (Anjing)", correct: true },
+                    { text: "Ime (Tertukar ぬ dan め)", correct: false },
+                    { text: "Ino (Tertukar ぬ dan の)", correct: false }
+                ],
+                explanation: "<b>Penjelasan:</b> Huruf <b>ぬ (nu)</b> memiliki lingkaran kecil di ekornya, sedangkan <b>め (me)</b> tidak punya ekor melingkar. い + ぬ = <b>Inu</b> (Anjing)."
+            }
+        ],
+
+        // LEVEL 4: BOSS FINAL (Frasa gabungan Hiragana + Katakana)
+        level4: [
+            {
+                prompt: "Segel terakhir memadukan <b>Hiragana</b> dan <b>Katakana</b> sekaligus:<br><span class='jp-highlight'>つめたいアイス</span><br>Apa arti dari gabungan frasa tersebut?",
+                options: [
+                    { text: "Es yang dingin (Tsumetai Aisu)", correct: true },
+                    { text: "Air yang panas (Atsui Mizu)", correct: false },
+                    { text: "Roti yang manis (Amai Pan)", correct: false }
+                ],
+                explanation: "<b>Penjelasan:</b> <b>つめたい</b> (Hiragana = dingin) + <b>アイス</b> (Katakana = es) → <b>Es yang dingin</b>!"
+            },
+            {
+                prompt: "Gerbang puncak menampilkan kalimat campuran <b>Hiragana & Katakana</b>:<br><span class='jp-highlight'>にほんのアニメ</span><br>Apa arti dari frasa di atas?",
+                options: [
+                    { text: "Anime Jepang (Nihon no Anime)", correct: true },
+                    { text: "Game Jepang (Nihon no Geemu)", correct: false },
+                    { text: "Musik Jepang (Nihon no Ongaku)", correct: false }
+                ],
+                explanation: "<b>Penjelasan:</b> <b>にほん</b> (Hiragana = Jepang) + <b>の</b> (partikel milik) + <b>アニメ</b> (Katakana = Anime) → <b>Anime Jepang</b>!"
+            },
+            {
+                prompt: "Mantra pamungkas menggabungkan dua jenis aksara Jepang:<br><span class='jp-highlight'>おいしいラーメン</span><br>Apa arti dari frasa tersebut?",
+                options: [
+                    { text: "Ramen yang enak (Oishii Raamen)", correct: true },
+                    { text: "Kari yang pedas (Karai Karee)", correct: false },
+                    { text: "Teh yang hangat (Atatakai Ocha)", correct: false }
+                ],
+                explanation: "<b>Penjelasan:</b> <b>おいしい</b> (Hiragana = enak) + <b>ラーメン</b> (Katakana = Ramen) → <b>Ramen yang enak</b>!"
+            }
+        ]
+    };
+
+    /* =========================================
+       9. VARIABEL PETA, TIMER & STATUS GAME
+       ========================================= */
+    const mapLocations = [
+        { step: 1, icon: "🌊", name: "Danau Beku" },
+        { step: 2, icon: "🌲", name: "Hutan Salju" },
+        { step: 3, icon: "🕳️", name: "Gua Kristal" },
+        { step: 4, icon: "🏮", name: "Pasar Es" },
+        { step: 5, icon: "🌉", name: "Jembatan" },
+        { step: 6, icon: "🏰", name: "Menara Segel" },
+        { step: 7, icon: "👑", name: "Hasil Akhir" }
+    ];
+
+    let score = 0;
+    let lives = 3;
+    let correctCount = 0;
+    let currentStep = 1;
+    let timerInterval = null;
+    let timeLeft = 15;
+    let activeQuizData = null;
+
+    // Fungsi mengacak array (Fisher-Yates Shuffle) agar soal & pilihan selalu acak tiap sesi
+    function shuffleArray(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+    }
+
+    function pickRandomQuestion(levelKey) {
+        const pool = quizBank[levelKey];
+        const chosen = pool[Math.floor(Math.random() * pool.length)];
+        return {
+            prompt: chosen.prompt,
+            options: shuffleArray(chosen.options),
+            explanation: chosen.explanation
+        };
+    }
+
+    /* =========================================
+       10. DATA SCENE CERITA (6 SCENE + ENDING)
+       ========================================= */
+    const scenes = {
+        scene1: {
+            step: 1,
+            title: "Tahap 1: Tepi Danau Beku 🌊",
+            difficulty: "Eksplorasi Awal",
+            mascotMood: "🧊",
+            mascotText: "Kori (Si Es Batu): 'Ayo mulai petualangan! Tiap tantangan punya batas waktu 15 detik!'",
+            story: "Di tepi Danau Beku, Kori menemukan papan petunjuk tua bertuliskan <b>Hiragana</b>:<br><span class='jp-highlight'>やま</span><br>Papan itu menunjuk ke jalur pendakian. Pilihan mana yang tepat?",
+            isQuiz: false,
+            choices: [
+                {
+                    text: "🏔️ Baca sebagai 'Yama' (Gunung) dan langsung mendaki.",
+                    next: "scene2",
+                    scoreChange: 15,
+                    lifeChange: 0,
+                    note: "Tepat! 「やま」 dibaca 'yama' yang artinya gunung."
+                },
+                {
+                    text: "🏞️ Baca sebagai 'Kawa' (Sungai) dan menyusuri pinggir air.",
+                    next: "scene2",
+                    scoreChange: 0,
+                    lifeChange: -1,
+                    note: "Salah baca! 'Kawa' itu 「かわ」. Kori tergelincir ke air hangat (-1 Nyawa)."
+                },
+                {
+                    text: "🔍 Cek arah kompas dulu sebelum mendaki pelan-pelan.",
+                    next: "scene2",
+                    scoreChange: 10,
+                    lifeChange: 0,
+                    note: "Langkah aman! Kori memastikan arah gunung dengan hati-hati."
+                }
+            ]
+        },
+
+        scene2: {
+            step: 2,
+            title: "Tahap 2: Gerbang Hutan Salju 🌲",
+            difficulty: "Level 1 • Mudah",
+            mascotMood: "🥶",
+            mascotText: "Penjaga Hutan: 'Jawab bacaan Hiragana dasar ini sebelum 15 detik habis!'",
+            isQuiz: true,
+            quizLevel: "level1",
+            nextScene: "scene3"
+        },
+
+        scene3: {
+            step: 3,
+            title: "Tahap 3: Persimpangan Gua Kristal 🕳️",
+            difficulty: "Cabang Rute",
+            mascotMood: "🤔",
+            mascotText: "Kori: 'Ada 3 lorong gua bertuliskan Katakana! Mana yang paling aman buat es batu?'",
+            story: "Di depan mulut gua terdapat tiga lorong dengan papan nama <b>Katakana</b>. Lorong mana yang harus Kori pilih?",
+            isQuiz: false,
+            choices: [
+                {
+                    text: "❄️ Masuk ke lorong 「アイス」 (Aisu)",
+                    next: "scene4_bonus",
+                    scoreChange: 15,
+                    lifeChange: 0,
+                    note: "Jenius! 「アイス」 artinya 'Ice' (Es). Suhu dinginnya bikin Kori makin kuat!"
+                },
+                {
+                    text: "📝 Masuk ke lorong 「テスト」 (Tesuto)",
+                    next: "scene4_normal",
+                    scoreChange: 5,
+                    lifeChange: 0,
+                    note: "「テスト」 artinya 'Test' (Ujian). Lorong ini penuh teka-teki tapi aman dilewati."
+                },
+                {
+                    text: "🔥 Masuk ke lorong 「マグマ」 (Maguma)",
+                    next: "scene4_normal",
+                    scoreChange: 0,
+                    lifeChange: -1,
+                    note: "Bahaya! 「マグマ」 artinya 'Magma'. Kori kepanasan (-1 Nyawa)!"
+                }
+            ]
+        },
+
+        scene4_bonus: {
+            step: 4,
+            title: "Tahap 4: Pasar Desa Es (Jalur Kristal) 🏮",
+            difficulty: "Level 2 • Menengah",
+            mascotMood: "😎",
+            mascotText: "Kori: 'Berkat lorong es tadi, fokusku meningkat! Ayo taklukkan Katakana ini!'",
+            isQuiz: true,
+            quizLevel: "level2",
+            nextScene: "scene5"
+        },
+
+        scene4_normal: {
+            step: 4,
+            title: "Tahap 4: Pasar Desa Es (Jalur Berkabut) 🏮",
+            difficulty: "Level 2 • Menengah",
+            mascotMood: "😅",
+            mascotText: "Kori: 'Akhirnya sampai di desa! Ayo jawab tantangan Katakana sebelum waktu habis!'",
+            isQuiz: true,
+            quizLevel: "level2",
+            nextScene: "scene5"
+        },
+
+        scene5: {
+            step: 5,
+            title: "Tahap 5: Jembatan Gantung Kristal 🌉",
+            difficulty: "Level 3 • Sulit",
+            mascotMood: "🧐",
+            mascotText: "Roh Jembatan: 'Jangan sampai tertukar huruf yang bentuknya mirip! Waktumu 15 detik!'",
+            isQuiz: true,
+            quizLevel: "level3",
+            nextScene: "scene6"
+        },
+
+        scene6: {
+            step: 6,
+            title: "Tahap 6: Gerbang Puncak Menara Segel 🏰",
+            difficulty: "Level 4 • Boss Final",
+            mascotMood: "🔥",
+            mascotText: "Kori: 'Ujian terakhir! Gabungan Hiragana & Katakana sekaligus!'",
+            isQuiz: true,
+            quizLevel: "level4",
+            nextScene: "ending"
+        }
+    };
+
+    /* =========================================
+       11. NAVIGASI: TITLE -> DASHBOARD -> KAMUS / GAME
+       ========================================= */
+    function stopTimer() {
+        if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+        document.getElementById("timerWrap").style.display = "none";
+    }
+
+    // Layar Awal (Title Screen)
+    function renderTitleScreen() {
+        stopTimer();
+        document.getElementById("topNav").style.display = "none";
+        document.getElementById("statusBar").style.display = "none";
+        document.getElementById("mapTracker").style.display = "none";
+
+        document.getElementById("gameContent").innerHTML = `
+            <div class="scene-box" style="text-align: center; padding: 28px 20px;">
+                <div style="font-size: 4.2rem; margin-bottom: 10px;">🧊❄️🗾</div>
+                <h2 class="scene-heading" style="font-size: 1.45rem;">Ice Cube Nihongo</h2>
+                <p style="margin-bottom: 14px; color: #e2e8f0;">
+                    Petualangan Interaktif Belajar Membaca & Membedakan <b>Hiragana</b> dan <b>Katakana</b> bersama <b>Kori si Es Batu</b>!
+                </p>
+                <p style="color: #7dd3fc; font-size: 0.9rem; margin-bottom: 22px;">
+                    Dilengkapi Kamus Kana Lengkap + Mode Petualangan Peta dengan Timer 15 Detik & Soal Acak Bertingkat.
+                </p>
+                <button class="btn-choice" style="text-align: center; font-weight: bold; width: 100%; font-size: 1.05rem;" onclick="goToDashboard()">
+                    🚀 Mulai
+                </button>
+            </div>
+        `;
+    }
+
+    // Dashboard Utama (2 Opsi: Kamus Kana atau Mulai Petualangan)
+    function goToDashboard() {
+        stopTimer();
+        document.getElementById("topNav").style.display = "none";
+        document.getElementById("statusBar").style.display = "none";
+        document.getElementById("mapTracker").style.display = "none";
+
+        document.getElementById("gameContent").innerHTML = `
+            <div class="scene-box">
+                <div class="character-banner">
+                    <div class="mascot-emoji">🧊</div>
+                    <div><b>Kori (Si Es Batu):</b> "Selamat datang di Markas Kristal! Mau pelajari huruf di Kamus dulu atau langsung gas uji kemampuan di Peta?"</div>
+                </div>
+                <div class="dashboard-grid">
+                    <div class="dash-card" onclick="openDictionary('hiragana')">
+                        <div class="dash-icon">📖</div>
+                        <div class="dash-title">1. Kamus Hiragana & Katakana</div>
+                        <div class="dash-desc">Lihat tabel lengkap huruf Hiragana & Katakana beserta cara baca Romaji di bawahnya sebelum bertualang.</div>
+                    </div>
+                    <div class="dash-card" onclick="startGame()">
+                        <div class="dash-icon">🗺️</div>
+                        <div class="dash-title">2. Mulai Petualangan Tes</div>
+                        <div class="dash-desc">Jelajahi 7 titik peta! Soal diacak tiap sesi, timer 15 detik per tahap, dan makin ujung makin menantang.</div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    // Fitur Kamus Hiragana & Katakana dengan Romaji di bawahnya
+    function openDictionary(type) {
+        stopTimer();
+        document.getElementById("topNav").style.display = "flex";
+        document.getElementById("navContextLabel").innerText = "📖 Mode Kamus Belajar";
+        document.getElementById("statusBar").style.display = "none";
+        document.getElementById("mapTracker").style.display = "none";
+
+        const dataList = type === "hiragana" ? hiraganaList : katakanaList;
+        const descText = type === "hiragana"
+            ? "<b>Hiragana (ひらがな):</b> Digunakan untuk menulis kosakata asli bahasa Jepang dan partikel tata bahasa."
+            : "<b>Katakana (カタカナ):</b> Memiliki garis lurus/bersudut, digunakan untuk menulis kata serapan bahasa asing dan nama negara.";
+
+        let gridHTML = "";
+        dataList.forEach(item => {
+            if (!item.k) {
+                gridHTML += `<div class="kana-empty"></div>`;
+            } else {
+                gridHTML += `
+                    <div class="kana-card">
+                        <div class="kana-char">${item.k}</div>
+                        <div class="kana-romaji">${item.r}</div>
+                    </div>
+                `;
+            }
+        });
+
+        document.getElementById("gameContent").innerHTML = `
+            <div class="scene-box">
+                <div class="dict-tabs">
+                    <button class="dict-tab-btn ${type === 'hiragana' ? 'active' : ''}" onclick="openDictionary('hiragana')">
+                        ひらがな Hiragana
+                    </button>
+                    <button class="dict-tab-btn ${type === 'katakana' ? 'active' : ''}" onclick="openDictionary('katakana')">
+                        カタカナ Katakana
+                    </button>
+                </div>
+                <p style="font-size: 0.9rem; color: #bae6fd; margin-bottom: 14px;">${descText}</p>
+                <div class="kana-grid">
+                    ${gridHTML}
+                </div>
+            </div>
+        `;
+    }
+
+    /* =========================================
+       12. LOGIKA GAME PETUALANGAN & TIMER 15 DETIK
+       ========================================= */
+    function startGame() {
+        score = 0;
+        lives = 3;
+        correctCount = 0;
+        currentStep = 1;
+
+        document.getElementById("topNav").style.display = "flex";
+        document.getElementById("navContextLabel").innerText = "🗺️ Mode Petualangan";
+        document.getElementById("statusBar").style.display = "flex";
+        document.getElementById("mapTracker").style.display = "block";
+
+        updateStatusBar();
+        loadScene("scene1");
+    }
+
+    function updateStatusBar() {
+        let hearts = "";
+        for (let i = 0; i < 3; i++) {
+            hearts += i < lives ? "❤️" : "🖤";
+        }
+        document.getElementById("livesDisplay").innerText = "Nyawa: " + hearts;
+        document.getElementById("scoreDisplay").innerText = "Skor: " + score;
+    }
+
+    function updateMapTracker(activeStep) {
+        const mapContainer = document.getElementById("mapNodes");
+        mapContainer.innerHTML = "";
+
+        mapLocations.forEach(loc => {
+            let statusClass = "";
+            if (loc.step < activeStep) statusClass = "completed";
+            else if (loc.step === activeStep) statusClass = "active";
+
+            mapContainer.innerHTML += `
+                <div class="map-step ${statusClass}">
+                    <div class="node-circle">${loc.step < activeStep ? "✅" : loc.icon}</div>
+                    <div class="node-label">${loc.name}</div>
+                </div>
+            `;
+        });
+    }
+
+    function startQuestionTimer(onTimeoutCallback) {
+        stopTimer();
+        timeLeft = 15;
+        const timerDisplay = document.getElementById("timerDisplay");
+        const timerWrap = document.getElementById("timerWrap");
+        const timerBar = document.getElementById("timerBar");
+
+        timerWrap.style.display = "block";
+        timerDisplay.classList.remove("urgent");
+        timerDisplay.innerText = "⏱️ 15 dtk";
+        timerBar.style.width = "100%";
+        timerBar.style.background = "linear-gradient(90deg, #38bdf8, #10b981)";
+
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            if (timeLeft < 0) timeLeft = 0;
+
+            timerDisplay.innerText = `⏱️ ${timeLeft} dtk`;
+            const pct = (timeLeft / 15) * 100;
+            timerBar.style.width = pct + "%";
+
+            if (timeLeft <= 5) {
+                timerDisplay.classList.add("urgent");
+                timerBar.style.background = "#ef4444";
+            }
+
+            if (timeLeft === 0) {
+                stopTimer();
+                onTimeoutCallback();
+            }
+        }, 1000);
+    }
+
+    function loadScene(sceneKey) {
+        stopTimer();
+
+        if (lives <= 0) {
+            renderEnding(false, "Nyawa Kori habis di tengah perjalanan! Kori mencair sebelum mencapai puncak.");
+            return;
+        }
+
+        if (sceneKey === "ending") {
+            const isWin = score >= 60 && lives > 0;
+            const reason = isWin
+                ? "Kori berhasil menaklukkan seluruh prasasti Hiragana & Katakana tepat waktu!"
+                : "Kori sampai di gerbang puncak, namun skor pemahaman Kana belum mencapai batas minimal (60 poin).";
+            renderEnding(isWin, reason);
+            return;
+        }
+
+        const scene = scenes[sceneKey];
+        currentStep = scene.step;
+        updateMapTracker(currentStep);
+
+        let storyHTML = "";
+        let choicesHTML = "";
+
+        if (scene.isQuiz) {
+            // Ambil soal acak sesuai tingkat kesulitan scene & acak urutan pilihannya
+            activeQuizData = pickRandomQuestion(scene.quizLevel);
+            storyHTML = activeQuizData.prompt;
+
+            const letters = ["A", "B", "C"];
+            activeQuizData.options.forEach((opt, idx) => {
+                choicesHTML += `<button class="btn-choice" onclick="handleQuizAnswer('${sceneKey}', ${idx})">${letters[idx]}. ${opt.text}</button>`;
+            });
+        } else {
+            // Acak urutan pilihan cerita agar tidak mudah dihafal posisinya
+            activeQuizData = { shuffledChoices: shuffleArray(scene.choices) };
+            storyHTML = scene.story;
+
+            activeQuizData.shuffledChoices.forEach((choice, idx) => {
+                choicesHTML += `<button class="btn-choice" onclick="handleStoryChoice('${sceneKey}', ${idx})">${choice.text}</button>`;
+            });
+        }
+
+        document.getElementById("gameContent").innerHTML = `
+            <div class="scene-box">
+                <div class="badge-row">
+                    ${scene.isQuiz ? '<span class="quiz-badge">❓ KUIS INTERAKTIF</span>' : '<span class="quiz-badge" style="background:#38bdf8;">🧭 EKSPLORASI PETA</span>'}
+                    <span class="diff-badge">${scene.difficulty}</span>
+                </div>
+                <h2 class="scene-heading">${scene.title}</h2>
+                <div class="character-banner">
+                    <div class="mascot-emoji">${scene.mascotMood}</div>
+                    <div>${scene.mascotText}</div>
+                </div>
+                <p>${storyHTML}</p>
+            </div>
+            <div class="choices-container" id="choicesBox">
+                ${choicesHTML}
+            </div>
+            <div class="feedback-box" id="feedbackBox"></div>
+        `;
+
+        // Jalankan timer 15 detik untuk setiap tantangan
+        startQuestionTimer(() => {
+            handleTimeOut(sceneKey);
+        });
+    }
+
+    function handleTimeOut(sceneKey) {
+        const scene = scenes[sceneKey];
+        disableAllChoiceButtons();
+
+        lives -= 1;
+        if (lives < 0) lives = 0;
+        updateStatusBar();
+
+        const fb = document.getElementById("feedbackBox");
+        fb.style.display = "block";
+        fb.className = "feedback-box wrong";
+
+        if (scene.isQuiz) {
+            fb.innerHTML = `
+                <div style="font-weight:bold; font-size:1.05rem; margin-bottom:6px;">⏰ Waktu Habis! (-1 Nyawa)</div>
+                <div>${activeQuizData.explanation}</div>
+                <button class="btn-next" onclick="loadScene('${scene.nextScene}')">Lanjutkan Perjalanan ➡️</button>
+            `;
+        } else {
+            const fallbackNext = activeQuizData.shuffledChoices[0].next;
+            fb.innerHTML = `
+                <div style="font-weight:bold; font-size:1.05rem; margin-bottom:6px;">⏰ Waktu Habis! Kori kelamaan mikir sampai kepanasan (-1 Nyawa)</div>
+                <button class="btn-next" onclick="loadScene('${fallbackNext}')">Lanjut ke Lokasi Berikutnya ➡️</button>
+            `;
+        }
+    }
+
+    function handleStoryChoice(sceneKey, choiceIndex) {
+        stopTimer();
+        const chosen = activeQuizData.shuffledChoices[choiceIndex];
+        disableAllChoiceButtons();
+
+        // Bonus kecepatan (+5) jika langkah benar dan sisa waktu >= 10 detik
+        const speedBonus = (chosen.scoreChange > 0 && timeLeft >= 10) ? 5 : 0;
+        score += chosen.scoreChange + speedBonus;
+        lives += chosen.lifeChange;
+        if (lives < 0) lives = 0;
+        updateStatusBar();
+
+        const fb = document.getElementById("feedbackBox");
+        fb.style.display = "block";
+        fb.className = "feedback-box " + (chosen.lifeChange < 0 ? "wrong" : "correct");
+        fb.innerHTML = `
+            <div>${chosen.note} ${speedBonus > 0 ? "<b>(+5 Bonus Cepat!)</b>" : ""}</div>
+            <button class="btn-next" onclick="loadScene('${chosen.next}')">Lanjut ke Lokasi Berikutnya ➡️</button>
+        `;
+    }
+
+    function handleQuizAnswer(sceneKey, choiceIndex) {
+        stopTimer();
+        const scene = scenes[sceneKey];
+        const chosen = activeQuizData.options[choiceIndex];
+        disableAllChoiceButtons();
+
+        const fb = document.getElementById("feedbackBox");
+        fb.style.display = "block";
+
+        if (chosen.correct) {
+            correctCount += 1;
+            const speedBonus = timeLeft >= 10 ? 5 : 0;
+            const gained = 20 + speedBonus;
+            score += gained;
+
+            fb.className = "feedback-box correct";
+            fb.innerHTML = `
+                <div style="font-weight:bold; font-size:1.05rem; margin-bottom:6px;">
+                    ✅ Jawaban Benar! (+${gained} Skor${speedBonus > 0 ? " • Termasuk Bonus Cepat +5!" : ""})
+                </div>
+                <div>${activeQuizData.explanation}</div>
+                <button class="btn-next" onclick="loadScene('${scene.nextScene}')">Lanjutkan Perjalanan ➡️</button>
+            `;
+        } else {
+            lives -= 1;
+            if (lives < 0) lives = 0;
+            fb.className = "feedback-box wrong";
+            fb.innerHTML = `
+                <div style="font-weight:bold; font-size:1.05rem; margin-bottom:6px;">❌ Kurang Tepat! (-1 Nyawa)</div>
+                <div>${activeQuizData.explanation}</div>
+                <button class="btn-next" onclick="loadScene('${scene.nextScene}')">Lanjutkan Perjalanan ➡️</button>
+            `;
+        }
+
+        updateStatusBar();
+    }
+
+    function disableAllChoiceButtons() {
+        const buttons = document.querySelectorAll(".btn-choice");
+        buttons.forEach(btn => {
+            btn.disabled = true;
+            btn.style.opacity = "0.6";
+            btn.style.cursor = "not-allowed";
+        });
+    }
+
+    function renderEnding(isGoodEnding, message) {
+        stopTimer();
+        updateMapTracker(7);
+
+        const title = isGoodEnding
+            ? "🎉 GOOD ENDING: Master Kana Ice Cube Nihongo!"
+            : "💀 BAD ENDING: Es Batu Mencair di Jalan!";
+        const emoji = isGoodEnding ? "🧊👑✨" : "🫠💧❄️";
+        const borderColor = isGoodEnding ? "#10b981" : "#ef4444";
+
+        document.getElementById("gameContent").innerHTML = `
+            <div class="scene-box" style="text-align: center; border: 2px solid ${borderColor};">
+                <div style="font-size: 3.8rem; margin-bottom: 8px;">${emoji}</div>
+                <h2 class="scene-heading" style="color: ${borderColor};">${title}</h2>
+                <p style="margin-bottom: 14px;">${message}</p>
+
+                <div style="background: rgba(11,25,44,0.85); padding: 12px; border-radius: 10px; margin-bottom: 14px;">
+                    <div>🏆 <b>Skor Akhir:</b> ${score} Poin</div>
+                    <div>✅ <b>Kuis Terjawab Benar:</b> ${correctCount} / 4 Kuis</div>
+                    <div>❤️ <b>Sisa Nyawa:</b> ${lives} / 3</div>
+                </div>
+
+                <div class="summary-list">
+                    <h3>📚 3 Pelajaran Penting yang Sudah Kamu Pelajari:</h3>
+                    <ul>
+                        <li><b>Hiragana (ひらがな):</b> Digunakan untuk menulis kosakata asli bahasa Jepang (contoh: <i>sakura, mizu, neko</i>).</li>
+                        <li><b>Katakana (カタカナ):</b> Memiliki garis tegas/bersudut dan dipakai untuk kata serapan asing (contoh: <i>aisu, kamera, keeki</i>).</li>
+                        <li><b>Ketelitian Huruf Mirip:</b> Membedakan pasangan huruf mirip seperti <b>さ (sa) vs き (ki)</b> serta <b>シ (shi) vs ツ (tsu)</b>.</li>
+                    </ul>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <button class="btn-choice" style="text-align: center; font-weight: bold; width: 100%;" onclick="startGame()">
+                        🔄 Main Lagi (Soal Acak Baru)
+                    </button>
+                    <button class="btn-back" style="width: 100%; padding: 12px;" onclick="goToDashboard()">
+                        🏠 Kembali ke Dashboard / Buka Kamus
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    // Mulai dari Title Screen saat halaman dibuka
+    renderTitleScreen();
+</script>
+
+</body>
+</html>
